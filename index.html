@@ -3,118 +3,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LEO LEO — jukwaa la watu wazima kufahamiana na kujenga mahusiano yenye maana.">
-  <meta name="theme-color" content="#8d315c">
-  <title>LEO LEO — Mahusiano ya kweli</title>
+  <meta name="description" content="LEO LEO — mahusiano ya kweli, watu wa kweli.">
+  <title>LEO LEO — Tafuta Mahusiano</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="script.js"></script>
 </head>
 <body>
-<header class="navbar">
-  <a class="brand" href="#"><span class="brand-mark">L</span><span>LEO LEO</span></a>
-  <nav class="nav-actions">
-    <button class="text-btn" id="languageBtn" type="button">English</button>
-    <button class="text-btn" id="loginBtn" type="button" data-i18n="login">Ingia</button>
-    <button class="primary-btn small" id="joinBtn" type="button" data-i18n="join">Jiunge</button>
-    <button class="text-btn hidden" id="logoutBtn" type="button" data-i18n="logout">Toka</button>
-  </nav>
-</header>
+  <header class="navbar">
+    <a class="brand" href="#" aria-label="LEO LEO nyumbani">
+      <span class="brand-mark">L</span>
+      <span>LEO LEO</span>
+    </a>
+    <nav class="nav-actions" aria-label="Menyu kuu">
+      <button class="text-btn" id="loginBtn">Ingia</button>
+      <button class="primary-btn small" id="joinBtn">Jiunge</button>
+    </nav>
+  </header>
 
-<main>
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow"><span></span><span data-i18n="eyebrow">Mahusiano ya leo, ya milele</span></p>
-      <h1 data-i18n="heroTitle">Pata mtu <em>anayekuhusu.</em></h1>
-      <p class="hero-text" data-i18n="heroText">Kutana na watu wazima, wafahamiane kwa heshima na ujenge mahusiano yenye maana.</p>
-      <div class="hero-actions">
-        <button class="primary-btn" id="heroJoinBtn" type="button" data-i18n="start">Anza sasa</button>
-        <a class="outline-btn" href="#profiles" data-i18n="discover">Ona wanachama</a>
-      </div>
-      <p class="small-note" data-i18n="adultNote">Kwa watu wenye umri wa miaka 18 au zaidi pekee.</p>
-    </div>
-    <div class="hero-visual">
-      <div class="hero-orb"></div>
-      <div class="hero-card">
-        <div class="hero-card-icon">♥</div>
-        <strong data-i18n="heroCardTitle">Urafiki huanza kwa kufahamiana</strong>
-        <span data-i18n="heroCardText">Jieleze. Tafuta. Ungana.</span>
-      </div>
-      <div class="floating-tag">LEO LEO · 18+</div>
-    </div>
-  </section>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+      <p class="eyebrow"><span></span> Mahusiano ya leo, ya milele</p>
+        <h1>Pata mtu<br><em>anayekuhusu.</em></h1>
+        <p class="hero-text">Kutana na watu wazima wenye nia nzuri, karibu nawe. Anza mazungumzo yaliyojengwa kwa uaminifu.</p>
 
-  <section class="section" id="profiles">
-    <div class="section-heading">
-      <div><p class="eyebrow"><span></span><span data-i18n="community">Jumuiya</span></p><h2 data-i18n="profilesTitle">Watu wa kufahamiana nao</h2></div>
-      <button class="outline-btn" id="refreshBtn" type="button" data-i18n="refresh">Onyesha upya</button>
-    </div>
-    <form class="search-card" id="searchForm">
-      <label><span data-i18n="lookingFor">Natafuta</span>
-        <select id="lookingFor"><option value="all" data-i18n="everyone">Wote</option><option value="woman" data-i18n="women">Wanawake</option><option value="man" data-i18n="men">Wanaume</option></select>
+        <form class="search-card" id="searchForm">
+          <label>
+            <span>Mimi ni</span>
+            <select id="lookingFor">
+              <option value="all">Wote</option>
+              <option value="woman">Mwanamke</option>
+              <option value="man">Mwanaume</option>
+            </select>
+          </label>
+          <span class="divider"></span>
+          <label>
+            <span>Umri</span>
+            <select id="ageRange">
+              <option value="all">Chaguo zote</option>
+              <option value="18-25">18–25</option>
+              <option value="26-35">26–35</option>
+              <option value="36-50">36–50</option>
+            </select>
+          </label>
+          <button class="primary-btn search-btn" type="submit" aria-label="Tafuta wapenzi">
+            Tafuta
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="hero-visual" aria-label="Wanandoa waliobahatika">
+        <div class="shape shape-one"></div>
+        <div class="shape shape-two"></div>
+        <div class="photo-card card-back">
+          <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=85" alt="Mwanamke anayetabasamu">
+        </div>
+        <div class="photo-card card-front">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=85" alt="Mwanaume anayetabasamu">
+          <div class="match-badge">
+            <span class="heart">♥</span>
+            <div><strong>Mapacha 98%</strong><small>Kila siku mapacha wapya</small></div>
+          </div>
+        </div>
+        <div class="floating-heart">♥</div>
+      </div>
+    </section>
+
+    <section class="profiles-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> Watumiaji wapya</p>
+          <h2>Wanachama karibu nawe</h2>
+        </div>
+        <button class="outline-btn" id="viewAllBtn">Tazama wote</button>
+      </div>
+      <div class="profile-grid" id="profileGrid"></div>
+    </section>
+
+    <section class="trust-strip">
+      <div><strong>25k+</strong><span>Wanachama wazima</span></div>
+      <div><strong>4.9/5</strong><span>Alama ya kuridhika</span></div>
+      <div><strong>100%</strong><span>Faragha uliolindwa</span></div>
+    </section>
+  </main>
+
+  <dialog id="authDialog">
+    <button class="close-btn" id="closeDialog" aria-label="Funga">×</button>
+    <div class="dialog-icon">L</div>
+    <h2 id="dialogTitle">Karibu LEO LEO</h2>
+    <p id="dialogSubtitle">Jisajili ili kuanza kupatana</p>
+    <form id="authForm">
+      <label class="name-field">Jina kamili
+        <input type="text" name="name" placeholder="Jina lako">
       </label>
-      <label><span data-i18n="region">Mkoa</span>
-        <select id="regionFilter"><option value="all" data-i18n="allRegions">Mikoa yote</option>
-          <option>Dar es Salaam</option><option>Arusha</option><option>Dodoma</option><option>Mwanza</option><option>Mbeya</option><option>Morogoro</option><option>Tanga</option><option>Pwani</option><option>Zanzibar</option><option>Kilimanjaro</option><option>Iringa</option><option>Tabora</option><option>Other</option>
+      <label>Barua pepe
+        <input type="email" name="email" placeholder="wewe@mfano.com" required>
+      </label>
+      <label>Nywila
+        <input type="password" name="password" minlength="6" placeholder="Angalau herufi 6" required>
+      </label>
+      <label class="signup-field">Jinsia
+        <select name="gender">
+          <option value="woman">Mwanamke</option>
+          <option value="man">Mwanaume</option>
         </select>
       </label>
-      <label><span data-i18n="age">Umri</span>
-        <select id="ageRange"><option value="all" data-i18n="anyAge">Umri wowote</option><option value="18-25">18–25</option><option value="26-35">26–35</option><option value="36-50">36–50</option><option value="51-99">51+</option></select>
+      <label class="signup-field">Tarehe ya kuzaliwa
+        <input type="date" name="birthDate" max="2008-12-31">
       </label>
-      <button class="primary-btn search-btn" type="submit" data-i18n="search">Tafuta</button>
+      <label class="signup-field">Mahali
+        <input type="text" name="location" placeholder="Mfano: Dar es Salaam">
+      </label>
+      <label class="signup-field">Picha ya wasifu
+        <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <button class="primary-btn" type="submit">Endelea</button>
     </form>
-    <div id="profileGrid" class="profile-grid"><div class="empty-state">Unganisha Supabase ili kuanza kuona wanachama.</div></div>
-  </section>
+  </dialog>
 
-  <section class="feature-strip">
-    <article><span>01</span><h3 data-i18n="feature1">Wasifu wako</h3><p data-i18n="feature1Text">Jieleze kwa uaminifu na udhibiti taarifa unazoshiriki.</p></article>
-    <article><span>02</span><h3 data-i18n="feature2">Mapatano</h3><p data-i18n="feature2Text">Like ya pande zote hufungua nafasi ya kuwasiliana.</p></article>
-    <article><span>03</span><h3 data-i18n="feature3">Usalama</h3><p data-i18n="feature3Text">Zuia au ripoti akaunti inayokiuka kanuni.</p></article>
-  </section>
-
-  <section class="section app-panel" id="myArea">
-    <div class="section-heading"><div><p class="eyebrow"><span></span><span data-i18n="myAccount">Akaunti yangu</span></p><h2 data-i18n="memberArea">Eneo la mwanachama</h2></div></div>
-    <div id="memberPanel" class="member-panel"><p data-i18n="signInPrompt">Ingia au jisajili ili kuona wasifu wako, mapatano na ujumbe.</p></div>
-  </section>
-</main>
-
-<footer><a class="brand" href="#"><span class="brand-mark">L</span><span>LEO LEO</span></a><div class="footer-links"><a href="privacy.html">Privacy / Faragha</a><a href="terms.html">Terms / Kanuni</a><a href="mailto:support@leoleo.example">Help / Msaada</a></div><p>© <span id="year"></span> LEO LEO. <span data-i18n="footer">Mahusiano yenye heshima.</span></p></footer>
-
-<dialog id="authDialog" class="modal">
-  <button class="close-btn" id="closeDialog" aria-label="Close">×</button>
-  <div class="dialog-icon">L</div>
-  <h2 id="dialogTitle">Karibu LEO LEO</h2>
-  <p id="dialogSubtitle">Jisajili ili kuanza kufahamiana</p>
-  <div class="auth-tabs"><button id="registerTab" class="active" type="button">Jisajili</button><button id="loginTab" type="button">Ingia</button></div>
-  <form id="authForm">
-    <label id="nameWrap">Jina la kuonekana<input name="display_name" type="text" minlength="2" maxlength="40" autocomplete="name" required></label>
-    <label>Email<input name="email" type="email" autocomplete="email" required></label>
-    <label>Nywila / Password<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
-    <div id="registerFields">
-      <label>Tarehe ya kuzaliwa / Date of birth<input name="birth_date" type="date" required></label>
-      <label>Jinsia / Gender<select name="gender" required><option value="">Chagua / Select</option><option value="woman">Mwanamke / Woman</option><option value="man">Mwanaume / Man</option><option value="other">Nyingine / Other</option></select></label>
-      <label class="checkline"><input type="checkbox" name="adult_confirm" required><span>Nathibitisha kuwa nina miaka 18 au zaidi / I confirm I am 18 or older.</span></label>
-      <label class="checkline"><input type="checkbox" name="terms_confirm" required><span>Ninakubali <a href="terms.html" target="_blank">kanuni na masharti</a> na <a href="privacy.html" target="_blank">sera ya faragha</a>.</span></label>
-    </div>
-    <button class="primary-btn full" id="authSubmit" type="submit">Endelea</button>
-  </form>
-</dialog>
-
-<dialog id="profileDialog" class="modal">
-  <button class="close-btn" id="closeProfile" aria-label="Close">×</button>
-  <h2 data-i18n="editProfile">Hariri wasifu</h2>
-  <form id="profileForm">
-    <label data-i18n="displayName">Jina la kuonekana<input name="display_name" maxlength="40" required></label>
-    <label data-i18n="yourRegion">Mkoa<input name="region" maxlength="60"></label>
-    <label data-i18n="about">Kuhusu mimi<textarea name="bio" maxlength="500" rows="4"></textarea></label>
-    <label data-i18n="interests">Unachopenda<input name="interests" maxlength="180" placeholder="Muziki, kusoma, michezo..."></label>
-    <label data-i18n="photo">Picha ya wasifu<input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></label>
-    <button class="primary-btn full" type="submit" data-i18n="save">Hifadhi</button>
-  </form>
-</dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="supabase-config.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>

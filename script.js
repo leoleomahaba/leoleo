@@ -1,66 +1,289 @@
-/* LEO LEO — Supabase-powered starter.
-   Add your Supabase Project URL and anon/public key below.
-   Never place a service_role key in browser code. */
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_PUBLIC_KEY";
-const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
-const db = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const $ = (s) => document.querySelector(s);
-let currentUser = null, currentProfile = null, authMode = "register", language = "sw", activeChat = null;
-const translations = {
- sw:{login:"Ingia",join:"Jiunge",logout:"Toka",eyebrow:"Mahusiano ya leo, ya milele",heroTitle:'Pata mtu <em>anayekuhusu.</em>',heroText:"Kutana na watu wazima, wafahamiane kwa heshima na ujenge mahusiano yenye maana.",start:"Anza sasa",discover:"Ona wanachama",adultNote:"Kwa watu wenye umri wa miaka 18 au zaidi pekee.",community:"Jumuiya",profilesTitle:"Watu wa kufahamiana nao",refresh:"Onyesha upya",lookingFor:"Natafuta",everyone:"Wote",women:"Wanawake",men:"Wanaume",region:"Mkoa",allRegions:"Mikoa yote",age:"Umri",anyAge:"Umri wowote",search:"Tafuta",myAccount:"Akaunti yangu",memberArea:"Eneo la mwanachama",signInPrompt:"Ingia au jisajili ili kuona wasifu wako, mapatano na ujumbe.",feature1:"Wasifu wako",feature1Text:"Jieleze kwa uaminifu na udhibiti taarifa unazoshiriki.",feature2:"Mapatano",feature2Text:"Like ya pande zote hufungua nafasi ya kuwasiliana.",feature3:"Usalama",feature3Text:"Zuia au ripoti akaunti inayokiuka kanuni.",footer:"Mahusiano yenye heshima.",editProfile:"Hariri wasifu",displayName:"Jina la kuonekana",yourRegion:"Mkoa",about:"Kuhusu mimi",interests:"Unachopenda",photo:"Picha ya wasifu",save:"Hifadhi"},
- en:{login:"Log in",join:"Join",logout:"Log out",eyebrow:"Today's connections, lasting relationships",heroTitle:'Meet someone <em>who gets you.</em>',heroText:"Meet adults, get to know one another respectfully, and build meaningful relationships.",start:"Get started",discover:"Explore members",adultNote:"For adults aged 18 and above only.",community:"Community",profilesTitle:"People to get to know",refresh:"Refresh",lookingFor:"Looking for",everyone:"Everyone",women:"Women",men:"Men",region:"Region",allRegions:"All regions",age:"Age",anyAge:"Any age",search:"Search",myAccount:"My account",memberArea:"Member area",signInPrompt:"Log in or register to see your profile, matches and messages.",feature1:"Your profile",feature1Text:"Introduce yourself honestly and control what you share.",feature2:"Matches",feature2Text:"A mutual like opens the way to communicate.",feature3:"Safety",feature3Text:"Block or report accounts that break the rules.",footer:"Respectful relationships.",editProfile:"Edit profile",displayName:"Display name",yourRegion:"Region",about:"About me",interests:"Interests",photo:"Profile photo",save:"Save"}
-};
-function t(k){return translations[language][k]||k}
-function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3200)}
-function escapeHTML(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function ageFromDate(date){const d=new Date(date),now=new Date();let age=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;return age}
-function setLanguage(next){language=next;document.documentElement.lang=next;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(translations[next][key])el.innerHTML=translations[next][key]});$("#languageBtn").textContent=next==="sw"?"English":"Kiswahili"}
-function setAuthMode(mode){authMode=mode;const reg=mode==="register";$("#registerFields").classList.toggle("hidden",!reg);$("#nameWrap").classList.toggle("hidden",!reg);$("#authForm [name=display_name]").required=reg;$("#authForm [name=birth_date]").required=reg;$("#authForm [name=gender]").required=reg;$("#authForm [name=adult_confirm]").required=reg;$("#authForm [name=terms_confirm]").required=reg;$("#registerTab").classList.toggle("active",reg);$("#loginTab").classList.toggle("active",!reg);$("#dialogTitle").textContent=reg?"Karibu LEO LEO":"Ingia LEO LEO";$("#dialogSubtitle").textContent=reg?"Jisajili ili kuanza kufahamiana":"Endelea na akaunti yako";$("#authForm [name=password]").autocomplete=reg?"new-password":"current-password";$("#authSubmit").textContent=reg?"Fungua akaunti":"Ingia"}
-function openAuth(mode){setAuthMode(mode);$("#authDialog").showModal()}
-function requireDb(){if(!db){toast("Kwanza weka Supabase URL na anon key ndani ya script.js. / Configure Supabase first.");return false}return true}
-async function loadProfiles(){if(!db){$("#profileGrid").innerHTML='<div class="empty-state">Supabase haijaunganishwa. Fuata README ili kuweka database na keys.</div>';return}
- let q=db.from("profiles").select("id,display_name,gender,birth_date,region,bio,interests,avatar_url").eq("is_visible",true).limit(40);
- const gender=$("#lookingFor").value,region=$("#regionFilter").value,age=$("#ageRange").value;
- if(gender!=="all")q=q.eq("gender",gender);if(region!=="all")q=q.eq("region",region);
- const {data,error}=await q.order("created_at",{ascending:false});if(error){toast(error.message);return}
- const filtered=(data||[]).filter(p=>{const a=ageFromDate(p.birth_date);if(age==="all")return true;const [min,max]=age.split("-").map(Number);return a>=min&&a<=max});
- renderProfiles(filtered);
+const config = window.LEO_LEO_CONFIG || {};
+const publicKey = config.supabasePublishableKey || config.supabaseAnonKey;
+const isConfigured = Boolean(
+  config.supabaseUrl &&
+  !config.supabaseUrl.includes("YOUR-PROJECT") &&
+  publicKey &&
+  !publicKey.includes("YOUR_SUPABASE")
+);
+
+const supabase = isConfigured
+  ? createClient(config.supabaseUrl, publicKey)
+  : null;
+
+const fallbackProfiles = [
+  { id: "1", name: "Asha", age: 27, location: "Dar es Salaam", gender: "woman", avatar_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85", is_online: true },
+  { id: "2", name: "Neema", age: 31, location: "Arusha", gender: "woman", avatar_url: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=85", is_online: true },
+  { id: "3", name: "Baraka", age: 29, location: "Mwanza", gender: "man", avatar_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=85", is_online: false },
+  { id: "4", name: "Juma", age: 34, location: "Dar es Salaam", gender: "man", avatar_url: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=700&q=85", is_online: true },
+  { id: "5", name: "Zainab", age: 24, location: "Zanzibar", gender: "woman", avatar_url: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=700&q=85", is_online: true },
+  { id: "6", name: "David", age: 38, location: "Dodoma", gender: "man", avatar_url: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=700&q=85", is_online: false },
+  { id: "7", name: "Mariam", age: 28, location: "Mbeya", gender: "woman", avatar_url: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=85", is_online: true },
+  { id: "8", name: "Kelvin", age: 26, location: "Tanga", gender: "man", avatar_url: "https://images.unsplash.com/photo-1531384441138-2736e62e0919?auto=format&fit=crop&w=700&q=85", is_online: true }
+];
+
+const grid = document.getElementById("profileGrid");
+const dialog = document.getElementById("authDialog");
+const toast = document.getElementById("toast");
+let profiles = [...fallbackProfiles];
+let showAll = false;
+let authMode = "join";
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
 }
-function renderProfiles(items){const grid=$("#profileGrid");if(!items.length){grid.innerHTML='<div class="empty-state">Hakuna wasifu unaolingana na utafutaji wako. / No matching profiles found.</div>';return}
- grid.innerHTML=items.map(p=>{const age=ageFromDate(p.birth_date),initial=escapeHTML((p.display_name||"L").slice(0,1).toUpperCase());const img=p.avatar_url?`<img src="${escapeHTML(p.avatar_url)}" alt="Profile photo" loading="lazy">`:initial;
- return `<article class="profile-card"><div class="profile-avatar">${img}</div><div class="profile-info"><h3>${escapeHTML(p.display_name)}, ${age}</h3><p>📍 ${escapeHTML(p.region||"Tanzania")}</p><p class="profile-bio">${escapeHTML((p.bio||"Mwanachama wa LEO LEO").slice(0,110))}</p></div><div class="card-actions"><button class="like" data-like="${p.id}">♥ Like</button><button data-view="${p.id}">View</button></div></article>`}).join("");
- grid.querySelectorAll("[data-like]").forEach(b=>b.addEventListener("click",()=>likeProfile(b.dataset.like)));
- grid.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>viewProfile(b.dataset.view)));
+
+function ageFromBirthDate(value) {
+  if (!value) return null;
+  const birth = new Date(`${value}T00:00:00`);
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDifference = today.getMonth() - birth.getMonth();
+  if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birth.getDate())) age--;
+  return age;
 }
-async function likeProfile(id){if(!currentUser){openAuth("login");return}if(id===currentUser.id){toast("Huwezi kujipenda mwenyewe.");return}
- const {error}=await db.from("likes").upsert({from_user:currentUser.id,to_user:id},{onConflict:"from_user,to_user"});if(error){toast(error.message);return}
- const {data:reverse}=await db.from("likes").select("id").eq("from_user",id).eq("to_user",currentUser.id).maybeSingle();
- if(reverse){const [a,b]=[currentUser.id,id].sort();const {error:matchErr}=await db.from("matches").upsert({user_one:a,user_two:b},{onConflict:"user_one,user_two"});if(matchErr)toast(matchErr.message);else toast("Mmefanana! You have a mutual match.");}
- else toast("Like imetumwa. / Like sent.");
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
-async function viewProfile(id){const {data,error}=await db.from("profiles").select("display_name,bio,region,interests,birth_date").eq("id",id).single();if(error){toast(error.message);return}const age=ageFromDate(data.birth_date);toast(`${data.display_name}, ${age} · ${data.region||""} · ${(data.bio||"").slice(0,100)}`)}
-async function loadMemberPanel(){const panel=$("#memberPanel");if(!currentUser){panel.textContent=t("signInPrompt");return}
- panel.innerHTML=`<strong>${escapeHTML(currentProfile?.display_name||currentUser.email)}</strong> <span class="badge">Akaunti imeingia / Signed in</span><div class="member-links"><button id="editProfileBtn">Hariri wasifu / Edit profile</button><button id="matchesBtn">Mapatano / Matches</button><button id="messagesBtn">Ujumbe / Messages</button></div><div id="memberContent"></div>`;
- $("#editProfileBtn").onclick=()=>openProfileEditor();$("#matchesBtn").onclick=loadMatches;$("#messagesBtn").onclick=loadMatches;
+
+function renderProfiles(items) {
+  grid.innerHTML = "";
+  if (!items.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;color:#69736d">Hakuna matokeo kwa uchaguzi huu. Jaribu chaguo tofauti.</p>';
+    return;
+  }
+
+  items.forEach(profile => {
+    const card = document.createElement("article");
+    card.className = "profile-card";
+    const age = profile.birth_date ? ageFromBirthDate(profile.birth_date) : profile.age;
+    const name = escapeHtml(profile.name || "Mwanachama");
+    const location = escapeHtml(profile.location || "Mahali hakijatajwa");
+    const avatar = escapeHtml(profile.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=700&q=85");
+    card.innerHTML = `
+      ${profile.is_online ? '<span class="online-dot" title="Yuko mtandaoni"></span>' : ""}
+      <img src="${avatar}" alt="Wasifu wa ${name}" loading="lazy">
+      <div class="profile-info">
+        <h3>${name}${age ? `, ${age}` : ""}</h3>
+        <p>📍 ${location}</p>
+      </div>
+      <button class="like-btn" aria-label="Penda ${name}" aria-pressed="false">♥</button>
+    `;
+    card.querySelector(".like-btn").addEventListener("click", event => {
+      event.stopPropagation();
+      event.currentTarget.classList.toggle("liked");
+      event.currentTarget.setAttribute("aria-pressed", event.currentTarget.classList.contains("liked").toString());
+      void toggleLike(profile);
+    });
+    card.addEventListener("click", () => showToast(`Jisajili ili kuanza mazungumzo na ${name}`));
+    grid.appendChild(card);
+  });
 }
-async function openProfileEditor(){const {data}=await db.from("profiles").select("*").eq("id",currentUser.id).single();const f=$("#profileForm");f.elements.display_name.value=data?.display_name||"";f.elements.region.value=data?.region||"";f.elements.bio.value=data?.bio||"";f.elements.interests.value=data?.interests||"";$("#profileDialog").showModal()}
-async function loadMatches(){const target=$("#memberContent");target.innerHTML="Inapakia...";const {data,error}=await db.from("matches").select("id,user_one,user_two,created_at").or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`).order("created_at",{ascending:false});if(error){target.textContent=error.message;return}if(!data.length){target.textContent="Bado huna mapatano. / No matches yet.";return}
- const ids=data.map(m=>m.user_one===currentUser.id?m.user_two:m.user_one);const {data:people}=await db.from("profiles").select("id,display_name").in("id",ids);target.innerHTML='<div class="message-list">'+(people||[]).map(p=>`<div class="message-item"><strong>${escapeHTML(p.display_name)}</strong><br><button data-chat="${p.id}">Fungua ujumbe / Message</button></div>`).join("")+'</div>';target.querySelectorAll("[data-chat]").forEach(b=>b.onclick=()=>openChat(b.dataset.chat));
+
+async function loadProfiles(filters = {}) {
+  if (!supabase) {
+    let items = [...fallbackProfiles];
+    if (filters.gender && filters.gender !== "all") items = items.filter(item => item.gender === filters.gender);
+    if (filters.age && filters.age !== "all") {
+      const [min, max] = filters.age.split("-").map(Number);
+      items = items.filter(item => item.age >= min && item.age <= max);
+    }
+    profiles = items;
+    renderProfiles(showAll ? items : items.slice(0, 4));
+    return;
+  }
+
+  let query = supabase.from("profiles").select("id,name,gender,birth_date,location,bio,avatar_url,is_online");
+  if (filters.gender && filters.gender !== "all") query = query.eq("gender", filters.gender);
+  if (filters.age && filters.age !== "all") {
+    const [min, max] = filters.age.split("-").map(Number);
+    const today = new Date();
+    const newestBirth = new Date(today.getFullYear() - min, today.getMonth(), today.getDate()).toISOString().slice(0, 10);
+    const oldestBirth = new Date(today.getFullYear() - max - 1, today.getMonth(), today.getDate()).toISOString().slice(0, 10);
+    query = query.gte("birth_date", oldestBirth).lte("birth_date", newestBirth);
+  }
+
+  const { data, error } = await query.limit(50);
+  if (error) {
+    console.error(error);
+    showToast("Imeshindikana kupakia wasifu.");
+    return;
+  }
+  profiles = data || [];
+  renderProfiles(showAll ? profiles : profiles.slice(0, 4));
 }
-async function openChat(otherId){activeChat=otherId;const {data:person}=await db.from("profiles").select("display_name").eq("id",otherId).single();const target=$("#memberContent");target.innerHTML=`<h3>Chat: ${escapeHTML(person.display_name)}</h3><div class="chat-box"><div class="chat-messages" id="chatMessages"></div><form class="chat-compose" id="chatForm"><input name="body" maxlength="2000" placeholder="Andika ujumbe..." required><button>Tuma</button></form></div>`;await refreshChat();$("#chatForm").onsubmit=async e=>{e.preventDefault();const body=e.currentTarget.body.value.trim();if(!body)return;const {error}=await db.from("messages").insert({sender_id:currentUser.id,receiver_id:otherId,body});if(error)toast(error.message);else{e.currentTarget.reset();refreshChat()}}}
-async function refreshChat(){const {data,error}=await db.from("messages").select("id,sender_id,body,created_at").or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${activeChat}),and(sender_id.eq.${activeChat},receiver_id.eq.${currentUser.id})`).order("created_at").limit(100);const box=$("#chatMessages");if(!box)return;if(error){box.textContent=error.message;return}box.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.sender_id===currentUser.id?"mine":""}">${escapeHTML(m.body)}</div>`).join("");box.scrollTop=box.scrollHeight}
-async function syncSession(){if(!db)return;const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;if(currentUser){const {data}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();currentProfile=data;$("#logoutBtn").classList.remove("hidden");$("#joinBtn").classList.add("hidden");$("#loginBtn").classList.add("hidden")}else{$("#logoutBtn").classList.add("hidden");$("#joinBtn").classList.remove("hidden");$("#loginBtn").classList.remove("hidden")}await loadMemberPanel()}
-async function submitAuth(e){e.preventDefault();if(!requireDb())return;const f=e.currentTarget,fd=new FormData(f),email=fd.get("email").trim(),password=fd.get("password");
- if(authMode==="register"){const dob=fd.get("birth_date");if(ageFromDate(dob)<18){toast("Usajili unaruhusiwa kwa watu wenye miaka 18 au zaidi pekee.");return}
- const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:fd.get("display_name")}}});if(error){toast(error.message);return}
- if(data.user){const {error:profileError}=await db.from("profiles").insert({id:data.user.id,display_name:fd.get("display_name"),gender:fd.get("gender"),birth_date:dob,is_visible:true});if(profileError){toast("Akaunti imetengenezwa lakini wasifu haujahifadhiwa: "+profileError.message);return}}
- toast("Akaunti imetengenezwa. Angalia email kuthibitisha ikiwa uthibitishaji umewashwa.");$("#authDialog").close();f.reset();
- }else{const {error}=await db.auth.signInWithPassword({email,password});if(error){toast(error.message);return}$("#authDialog").close();toast("Umeingia / You are signed in.");await syncSession();await loadProfiles()}
+
+async function toggleLike(profile) {
+  if (!supabase) {
+    showToast("Penda imehifadhiwa — hongera kwa kujaribu.");
+    return;
+  }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    openDialog("join");
+    showToast("Ingia au jisajili ili kupenda.");
+    return;
+  }
+
+  const { data: existing } = await supabase
+    .from("likes")
+    .select("liker_id")
+    .eq("liker_id", user.id)
+    .eq("liked_id", profile.id)
+    .maybeSingle();
+
+  if (existing) {
+    const { error } = await supabase.from("likes").delete().eq("liker_id", user.id).eq("liked_id", profile.id);
+    if (error) showToast("Imeshindikana kubadilisha upendeleo.");
+    else showToast(`Umeondoa upendeleo kwa ${profile.name}`);
+  } else {
+    const { error } = await supabase.from("likes").insert({ liker_id: user.id, liked_id: profile.id });
+    if (error) showToast("Imeshindikana kuhifadhi upendeleo.");
+    else showToast(`Umependa ${profile.name}`);
+  }
 }
-async function saveProfile(e){e.preventDefault();if(!currentUser)return;const f=e.currentTarget,fd=new FormData(f);let avatar_url=currentProfile?.avatar_url||null;const file=fd.get("avatar");if(file&&file.size){if(file.size>3*1024*1024){toast("Picha iwe chini ya 3MB.");return}const ext=file.name.split(".").pop().toLowerCase(),path=`${currentUser.id}/${Date.now()}.${ext}`;const {error:uploadError}=await db.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type});if(uploadError){toast(uploadError.message);return}const {data:urlData}=db.storage.from("avatars").getPublicUrl(path);avatar_url=urlData.publicUrl}
- const {data,error}=await db.from("profiles").update({display_name:fd.get("display_name"),region:fd.get("region"),bio:fd.get("bio"),interests:fd.get("interests"),avatar_url}).eq("id",currentUser.id).select().single();if(error){toast(error.message);return}currentProfile=data;$("#profileDialog").close();toast("Wasifu umehifadhiwa.");await loadProfiles();await loadMemberPanel()}
-function init(){ $("#year").textContent=new Date().getFullYear();$("#languageBtn").onclick=()=>setLanguage(language==="sw"?"en":"sw");$("#joinBtn").onclick=()=>openAuth("register");$("#heroJoinBtn").onclick=()=>openAuth("register");$("#loginBtn").onclick=()=>openAuth("login");$("#logoutBtn").onclick=async()=>{await db.auth.signOut();currentUser=null;currentProfile=null;await syncSession();toast("Umetoka kwenye akaunti.")};$("#closeDialog").onclick=()=>$("#authDialog").close();$("#closeProfile").onclick=()=>$("#profileDialog").close();$("#registerTab").onclick=()=>setAuthMode("register");$("#loginTab").onclick=()=>setAuthMode("login");$("#authForm").onsubmit=submitAuth;$("#profileForm").onsubmit=saveProfile;$("#searchForm").onsubmit=e=>{e.preventDefault();loadProfiles()};$("#refreshBtn").onclick=loadProfiles;
- if(db){db.auth.onAuthStateChange(()=>setTimeout(syncSession,0));syncSession();loadProfiles()}else{loadProfiles();loadMemberPanel();toast("Demo mode: configure Supabase to activate accounts and features.")}}
-document.addEventListener("DOMContentLoaded",init);
+
+async function uploadAvatar(userId, file) {
+  if (!file || file.size === 0) return null;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Picha lazima iwe JPG, PNG, au WebP.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("Picha haiwezi kuzidi 5 MB.");
+  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const path = `${userId}/avatar.${extension}`;
+  const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, cacheControl: "3600", contentType: file.type });
+  if (error) throw error;
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+function openDialog(mode) {
+  authMode = mode;
+  document.getElementById("dialogTitle").textContent = mode === "login" ? "Ingia LEO LEO" : "Karibu LEO LEO";
+  document.getElementById("dialogSubtitle").textContent = mode === "login" ? "Karibu tena — endelea mahusiano yako" : "Jisajili ili kuanza kupatana";
+  document.querySelectorAll(".signup-field, .name-field").forEach(field => field.style.display = mode === "join" ? "grid" : "none");
+  dialog.showModal();
+}
+
+async function handleAuth(event) {
+  event.preventDefault();
+  if (!supabase) {
+    dialog.close();
+    showToast("Jaza Supabase URL na public/publishable key ili kuanza uthibitishaji.");
+    return;
+  }
+
+  const form = new FormData(event.currentTarget);
+  const email = String(form.get("email") || "").trim();
+  const password = String(form.get("password") || "");
+  const submitButton = event.currentTarget.querySelector("button[type='submit']");
+  submitButton.disabled = true;
+
+  try {
+    if (authMode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showToast("Umeingia kwenye akaunti yako.");
+    } else {
+      const name = String(form.get("name") || "").trim();
+      if (!name) throw new Error("Jina kamili linahitajika.");
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { name } }
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error("Hakikisho la barua pepe linahitajika.");
+
+      if (data.session) {
+        const avatarUrl = await uploadAvatar(data.user.id, form.get("avatar"));
+        const profileUpdate = {
+          name,
+          gender: form.get("gender"),
+          birth_date: form.get("birthDate") || null,
+          location: String(form.get("location") || "").trim() || null,
+          avatar_url: avatarUrl
+        };
+        const { error: profileError } = await supabase.from("profiles").update(profileUpdate).eq("id", data.user.id);
+        if (profileError) throw profileError;
+        showToast("Akaunti imeundwa! Wasifu wako uko tayari.");
+      } else {
+        showToast("Akaunti imeundwa. Angalia barua pepe kuthibitisha akaunti.");
+      }
+    }
+    dialog.close();
+    event.currentTarget.reset();
+    await refreshAuthState();
+  } catch (error) {
+    showToast(error.message || "Imeshindikana kumaliza ombi.");
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+async function refreshAuthState() {
+  if (!supabase) return;
+  const { data: { user } } = await supabase.auth.getUser();
+  const joinButton = document.getElementById("joinBtn");
+  const loginButton = document.getElementById("loginBtn");
+  if (user) {
+    loginButton.textContent = "Toka";
+    joinButton.textContent = "Wasifu";
+  } else {
+    loginButton.textContent = "Ingia";
+    joinButton.textContent = "Jiunge";
+  }
+}
+
+renderProfiles(fallbackProfiles.slice(0, 4));
+void loadProfiles();
+void refreshAuthState();
+
+document.getElementById("joinBtn").addEventListener("click", async () => {
+  if (!supabase) return openDialog("join");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) document.querySelector(".profiles-section").scrollIntoView({ behavior: "smooth" });
+  else openDialog("join");
+});
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  if (!supabase) return openDialog("login");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    await supabase.auth.signOut();
+    showToast("Umetoka kwenye akaunti.");
+    await refreshAuthState();
+  } else openDialog("login");
+});
+document.getElementById("closeDialog").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+document.getElementById("authForm").addEventListener("submit", handleAuth);
+
+document.getElementById("viewAllBtn").addEventListener("click", event => {
+  showAll = !showAll;
+  renderProfiles(showAll ? profiles : profiles.slice(0, 4));
+  event.currentTarget.textContent = showAll ? "Punguza" : "Tazama wote";
+});
+
+document.getElementById("searchForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  showAll = false;
+  document.getElementById("viewAllBtn").textContent = "Tazama wote";
+  await loadProfiles({
+    gender: document.getElementById("lookingFor").value,
+    age: document.getElementById("ageRange").value
+  });
+  document.querySelector(".profiles-section").scrollIntoView({ behavior: "smooth" });
+});
+
+if (supabase) {
+  supabase.auth.onAuthStateChange(() => { void refreshAuthState(); });
+}
